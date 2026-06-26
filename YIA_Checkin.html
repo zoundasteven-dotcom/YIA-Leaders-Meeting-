@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>YIA Board Meeting — Check-In</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy:   #143063;
+    --navy2:  #1a3d7c;
+    --gold:   #C89E28;
+    --gold2:  #e0b830;
+    --teal:   #1C7869;
+    --teal2:  #22937f;
+    --white:  #ffffff;
+    --off:    #f7f6f2;
+    --light:  #edf2fc;
+    --dark:   #1a1a1a;
+    --mid:    #666;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--navy); min-height: 100vh; color: var(--dark); }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0d2248 0%, #143063 55%, #1a3d7c 100%);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 80% 50%, rgba(200,158,40,0.12) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    max-width: 960px; margin: 0 auto;
+    padding: 32px 24px 26px;
+    display: flex; align-items: center; gap: 24px;
+  }
+  .hero-logo {
+    width: 80px; height: 80px; border-radius: 14px;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(200,158,40,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px; flex-shrink: 0;
+  }
+  .hero-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 2.5px; color: var(--gold); text-transform: uppercase; margin-bottom: 5px; }
+  .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(20px,4vw,28px); font-weight: 700; color: var(--white); line-height: 1.2; margin-bottom: 4px; }
+  .hero-sub { font-size: 12px; color: rgba(255,255,255,0.5); font-style: italic; }
+  .gold-strip { height: 4px; background: linear-gradient(90deg, var(--gold), var(--gold2), transparent); }
+
+  /* MEET BANNER */
+  .meet-banner {
+    background: rgba(28,120,105,0.18); border-bottom: 1px solid rgba(28,120,105,0.35);
+    padding: 9px 24px; text-align: center; font-size: 12.5px;
+    color: rgba(255,255,255,0.7);
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal2); display: inline-block; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.85)} }
+  .meet-edit-btn {
+    background: none; border: 1px solid rgba(200,158,40,0.5); color: var(--gold);
+    font-size: 10px; padding: 2px 10px; border-radius: 4px; cursor: pointer;
+    font-family: 'Inter', sans-serif; font-weight: 500; transition: all 0.2s;
+  }
+  .meet-edit-btn:hover { background: rgba(200,158,40,0.15); }
+
+  /* MAIN */
+  .main { background: var(--off); min-height: calc(100vh - 160px); }
+  .container { max-width: 960px; margin: 0 auto; padding: 28px 20px 48px; }
+
+  /* STATS */
+  .stats { display: flex; gap: 12px; margin-bottom: 28px; }
+  .stat { flex: 1; background: var(--white); border-radius: 12px; padding: 14px 16px; border: 1px solid #e4e8f0; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--navy); line-height: 1; }
+  .stat-num.present { color: var(--teal); }
+  .stat-num.absent  { color: #c0392b; }
+  .stat-label { font-size: 10.5px; color: var(--mid); font-weight: 500; margin-top: 2px; }
+
+  /* SECTION */
+  .section-block { margin-bottom: 28px; }
+  .section-label {
+    font-size: 9px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--teal); margin-bottom: 12px; padding-left: 2px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::after { content:''; flex:1; height:1px; background: rgba(28,120,105,0.2); }
+
+  /* GRIDS */
+  .founder-grid  { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 12px; }
+  .head-grid     { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px,1fr)); gap: 12px; }
+  .subgroup-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 10px; }
+
+  /* CARDS */
+  .exec-card {
+    background: var(--white); border-radius: 14px; border: 1.5px solid #e4e8f0;
+    padding: 16px 16px 14px; display: flex; align-items: center; gap: 13px;
+    cursor: pointer; transition: all 0.22s ease; position: relative; overflow: hidden;
+  }
+  .exec-card::before {
+    content:''; position:absolute; left:0; top:0; bottom:0; width:4px;
+    background:#e0e4ee; transition: background 0.22s;
+  }
+  .exec-card:hover { border-color: var(--gold); box-shadow: 0 4px 18px rgba(20,48,99,0.1); transform: translateY(-1px); }
+  .exec-card:hover::before { background: var(--gold); }
+  .exec-card.present { background: #e8f5f1; border-color: var(--teal); }
+  .exec-card.present::before { background: var(--teal); }
+  .exec-card.already { cursor: default; }
+  .exec-card.already:hover { transform: none; box-shadow: none; }
+
+  /* subgroup card smaller */
+  .subgroup-grid .exec-card { padding: 12px 14px 10px; gap: 11px; }
+
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px; flex-shrink: 0;
+    font-family: 'Playfair Display', serif;
+    background: var(--light); color: var(--navy);
+    border: 2px solid #d5dff0; transition: all 0.22s;
+  }
+  .subgroup-grid .avatar { width: 38px; height: 38px; font-size: 13px; }
+  .exec-card.present .avatar { background: var(--teal); color: var(--white); border-color: var(--teal); }
+
+  .exec-info { flex: 1; min-width: 0; }
+  .exec-name { font-weight: 600; font-size: 13.5px; color: var(--dark); margin-bottom: 1px; }
+  .subgroup-grid .exec-name { font-size: 12.5px; }
+  .exec-role { font-size: 10.5px; color: var(--mid); }
+  .exec-dept { font-size: 10px; color: var(--teal); font-style: italic; margin-top: 1px; }
+  .exec-card.present .exec-name { color: var(--teal); }
+
+  .check-icon {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: #e8edf8; color: #aab; font-size: 13px; flex-shrink: 0;
+    transition: all 0.22s;
+  }
+  .exec-card.present .check-icon { background: var(--teal); color: var(--white); }
+  .checkin-time { font-size: 9.5px; color: var(--teal); font-weight: 600; margin-top: 3px; display: none; }
+  .exec-card.present .checkin-time { display: block; }
+
+  /* MODAL BACKDROP */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(10,20,50,0.75);
+    backdrop-filter: blur(6px); z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: all; }
+
+  /* CHECK-IN MODAL */
+  .modal {
+    background: var(--white); border-radius: 20px; max-width: 400px; width: 100%;
+    overflow: hidden;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.28s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 24px 60px rgba(10,20,50,0.35);
+  }
+  .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
+  .modal-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+    padding: 26px 28px 20px; text-align: center;
+  }
+  .modal-avatar {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: rgba(255,255,255,0.12); border: 2px solid rgba(200,158,40,0.5);
+    margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--white);
+  }
+  .modal-name  { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 700; color: var(--white); margin-bottom: 3px; }
+  .modal-role  { font-size: 11.5px; color: rgba(255,255,255,0.6); font-style: italic; }
+  .modal-gold-bar { height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold2), transparent); }
+  .modal-body { padding: 22px 26px 26px; text-align: center; }
+  .modal-welcome  { font-size: 15px; color: var(--dark); margin-bottom: 5px; font-weight: 600; }
+  .modal-tagline  { font-size: 12.5px; color: var(--mid); margin-bottom: 22px; line-height: 1.5; }
+  .modal-btn {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    width: 100%; background: linear-gradient(135deg, var(--teal), var(--teal2));
+    color: var(--white); border: none; border-radius: 12px; padding: 13px 20px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    font-family: 'Inter', sans-serif; transition: all 0.2s;
+    text-decoration: none; margin-bottom: 10px;
+  }
+  .modal-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(28,120,105,0.35); }
+  .modal-btn.disabled { opacity: 0.45; pointer-events: none; }
+  .modal-btn svg { width: 17px; height: 17px; }
+  .modal-close { background: none; border: none; color: var(--mid); font-size: 12px; cursor: pointer; font-family: 'Inter', sans-serif; padding: 6px; transition: color 0.2s; }
+  .modal-close:hover { color: var(--dark); }
+
+  /* LINK MODAL */
+  .link-modal {
+    background: var(--white); border-radius: 16px; max-width: 360px; width: 100%; padding: 26px;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.28s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 24px 60px rgba(10,20,50,0.35);
+  }
+  .modal-backdrop.open .link-modal { transform: translateY(0) scale(1); }
+  .link-modal h3 { font-family: 'Playfair Display', serif; color: var(--navy); font-size: 17px; margin-bottom: 6px; }
+  .link-modal p  { font-size: 12px; color: var(--mid); margin-bottom: 14px; line-height: 1.5; }
+  .link-input {
+    width: 100%; padding: 10px 13px; border: 1.5px solid #d5dde8; border-radius: 10px;
+    font-family: 'Inter', sans-serif; font-size: 13px; color: var(--dark); outline: none;
+    transition: border-color 0.2s; margin-bottom: 12px;
+  }
+  .link-input:focus { border-color: var(--teal); }
+  .link-save-btn {
+    width: 100%; background: var(--navy); color: var(--white); border: none; border-radius: 10px;
+    padding: 11px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .link-save-btn:hover { background: var(--navy2); }
+  .link-cancel { display: block; text-align: center; margin-top: 9px; font-size: 12px; color: var(--mid); cursor: pointer; }
+  .link-cancel:hover { color: var(--dark); }
+
+  /* FOOTER */
+  .page-footer { text-align: center; padding: 14px; font-size: 11px; color: rgba(255,255,255,0.3); background: var(--navy); letter-spacing: 0.4px; }
+
+  @media (max-width: 520px) {
+    .stats { flex-direction: column; }
+    .founder-grid, .head-grid, .subgroup-grid { grid-template-columns: 1fr; }
+    .hero-inner { gap: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-logo">🌍</div>
+    <div>
+      <div class="hero-eyebrow">Youth Impact Alliance · Board Meeting</div>
+      <div class="hero-title">Executive Check-In Portal</div>
+      <div class="hero-sub">Inspire · Empower · Transform</div>
+    </div>
+  </div>
+  <div class="gold-strip"></div>
+</div>
+
+<div class="meet-banner">
+  <span class="dot"></span>
+  <span id="bannerText">Google Meet link not set — click to add it</span>
+  <button class="meet-edit-btn" onclick="openLinkEditor()">Set Link</button>
+</div>
+
+<div class="main">
+  <div class="container">
+
+    <div class="stats">
+      <div class="stat"><div class="stat-num" id="totalNum">17</div><div class="stat-label">Invited</div></div>
+      <div class="stat"><div class="stat-num present" id="presentNum">0</div><div class="stat-label">Checked In</div></div>
+      <div class="stat"><div class="stat-num absent" id="absentNum">17</div><div class="stat-label">Not Yet Here</div></div>
+    </div>
+
+    <!-- LEADERSHIP -->
+    <div class="section-block">
+      <div class="section-label">🏆 Leadership</div>
+      <div class="founder-grid" id="leaderGrid"></div>
+    </div>
+
+    <!-- DEPARTMENT HEADS -->
+    <div class="section-block">
+      <div class="section-label">⭐ Department Heads</div>
+      <div class="head-grid" id="headGrid"></div>
+    </div>
+
+    <!-- SUBGROUP HEADS -->
+    <div class="section-block">
+      <div class="section-label">👥 Subgroup Heads</div>
+      <div class="subgroup-grid" id="subgroupGrid"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="page-footer">Youth Impact Alliance © 2026 · Building Leaders. Creating Impact. Changing the World.</div>
+
+<!-- CHECK-IN MODAL -->
+<div class="modal-backdrop" id="checkinModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-avatar" id="modalAvatar"></div>
+      <div class="modal-name"  id="modalName"></div>
+      <div class="modal-role"  id="modalRole"></div>
+    </div>
+    <div class="modal-gold-bar"></div>
+    <div class="modal-body">
+      <div class="modal-welcome" id="modalWelcome"></div>
+      <div class="modal-tagline" id="modalTagline">You're now marked as <strong>present</strong>. Click below to join the board meeting on Google Meet.</div>
+      <a id="modalMeetBtn" href="#" target="_blank" class="modal-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.889L15 14"/>
+          <rect x="3" y="8" width="12" height="8" rx="2"/>
+        </svg>
+        Join Google Meet
+      </a>
+      <button class="modal-close" onclick="closeModal()">Close and stay on this page</button>
+    </div>
+  </div>
+</div>
+
+<!-- LINK EDITOR MODAL -->
+<div class="modal-backdrop" id="linkModal">
+  <div class="link-modal">
+    <h3>Set Google Meet Link</h3>
+    <p>Paste the Google Meet link for today's meeting. Everyone will be redirected here after checking in.</p>
+    <input class="link-input" id="linkInput" type="url" placeholder="https://meet.google.com/xxx-xxxx-xxx"/>
+    <button class="link-save-btn" onclick="saveLink()">Save Link</button>
+    <span class="link-cancel" onclick="closeLinkModal()">Cancel</span>
+  </div>
+</div>
+
+<script>
+// ── REAL YIA TEAM DATA ───────────────────────────────────
+const leaders = [
+  { name: "Pouleu Kameni Juan Patrick", role: "Founder",    dept: "Leadership & Public Speaking", initials: "PK" },
+  { name: "Zounda Steven",              role: "Co-Founder", dept: "Strategy, Partnerships & Communication", initials: "ZS" },
+  { name: "Wansi Gabriella",            role: "Co-Founder", dept: "Operations & Execution",       initials: "WG" },
+];
+
+const heads = [
+  { name: "Nicole Mwewa",       role: "Head of Operations",    dept: "", initials: "NM" },
+  { name: "Blessing Nathanaël", role: "Head of Communication", dept: "", initials: "BN" },
+  { name: "Munyaneza Budaga",   role: "Head of Partnerships",  dept: "", initials: "MB" },
+];
+
+const subgroups = [
+  { name: "Excell Ngounou",           role: "Subgroup Head", dept: "STEM & Innovation",          initials: "EN" },
+  { name: "Kendje Myriam",            role: "Subgroup Head", dept: "STEM & Innovation",          initials: "KM" },
+  { name: "Kenfat Marc",              role: "Subgroup Head", dept: "Science & Health",           initials: "KF" },
+  { name: "Shakiratou Kwanyuy",       role: "Subgroup Head", dept: "Science & Health",           initials: "SK" },
+  { name: "Nelly Pat Jemea",          role: "Subgroup Head", dept: "Mass Communication",         initials: "NJ" },
+  { name: "Aliah Angel",              role: "Subgroup Head", dept: "Fashion & Art",              initials: "AA" },
+  { name: "Ngaw Bryan",               role: "Subgroup Head", dept: "Eco Life",                  initials: "NB" },
+  { name: "Nyabang Cecilia",          role: "Subgroup Head", dept: "Technology & AI",            initials: "NC" },
+  { name: "Hifza Hasan",              role: "Subgroup Head", dept: "Law & Advocacy",             initials: "HH" },
+  { name: "Pouleu Kameni Juan Patrick",role:"Subgroup Head", dept: "Leadership & Public Speaking",initials:"PK" },
+  { name: "Secretary General",        role: "To be elected", dept: "Secretary General",         initials: "SG" },
+];
+
+let meetLink = "";
+let checkedIn = new Set();
+
+// ── RENDER ──────────────────────────────────────────────
+function initials(name){ return name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+
+function renderCard(person, id, grid, small=false) {
+  const present = checkedIn.has(id);
+  const card = document.createElement('div');
+  card.className = `exec-card${present?' present':''}${present?' already':''}`;
+  card.id = 'card-'+id;
+  if (!present) card.onclick = () => handleCheckin(id, person);
+  const dept = person.dept ? `<div class="exec-dept">${person.dept}</div>` : '';
+  const time = `<div class="checkin-time" id="time-${id}">${present ? '✓ Checked in' : ''}</div>`;
+  card.innerHTML = `
+    <div class="avatar">${person.initials}</div>
+    <div class="exec-info">
+      <div class="exec-name">${person.name}</div>
+      <div class="exec-role">${person.role}</div>
+      ${dept}
+      ${time}
+    </div>
+    <div class="check-icon">${present ? '✓' : '›'}</div>
+  `;
+  grid.appendChild(card);
+}
+
+function renderAll() {
+  ['leaderGrid','headGrid','subgroupGrid'].forEach(id => document.getElementById(id).innerHTML = '');
+  leaders.forEach((p,i)  => renderCard(p, 'l'+i,  document.getElementById('leaderGrid')));
+  heads.forEach((p,i)    => renderCard(p, 'h'+i,  document.getElementById('headGrid')));
+  subgroups.forEach((p,i)=> renderCard(p, 's'+i,  document.getElementById('subgroupGrid'), true));
+  updateStats();
+}
+
+function updateStats() {
+  const total = leaders.length + heads.length + subgroups.length;
+  document.getElementById('totalNum').textContent   = total;
+  document.getElementById('presentNum').textContent = checkedIn.size;
+  document.getElementById('absentNum').textContent  = total - checkedIn.size;
+}
+
+// ── CHECK-IN ────────────────────────────────────────────
+function handleCheckin(id, person) {
+  if (checkedIn.has(id)) return;
+  checkedIn.add(id);
+
+  // Update card in-place
+  const card = document.getElementById('card-'+id);
+  if (card) {
+    card.classList.add('present','already');
+    card.onclick = null;
+    card.querySelector('.avatar').textContent = person.initials;
+    card.querySelector('.check-icon').textContent = '✓';
+    card.querySelector('.check-icon').style.background = 'var(--teal)';
+    card.querySelector('.check-icon').style.color = 'var(--white)';
+    card.querySelector('.checkin-time').textContent = '✓ Checked in';
+    card.querySelector('.exec-name').style.color = 'var(--teal)';
+  }
+  updateStats();
+  openCheckinModal(person);
+}
+
+function openCheckinModal(p) {
+  document.getElementById('modalAvatar').textContent = p.initials;
+  document.getElementById('modalName').textContent   = p.name;
+  document.getElementById('modalRole').textContent   = `${p.role}${p.dept ? ' · ' + p.dept : ''}`;
+  document.getElementById('modalWelcome').textContent = `Welcome, ${p.name.split(' ')[0]}! 👋`;
+
+  const btn = document.getElementById('modalMeetBtn');
+  const tag = document.getElementById('modalTagline');
+  if (meetLink) {
+    btn.href = meetLink;
+    btn.classList.remove('disabled');
+    tag.innerHTML = "You're now marked as <strong>present</strong>. Click below to join the board meeting on Google Meet.";
+  } else {
+    btn.href = '#';
+    btn.classList.add('disabled');
+    tag.innerHTML = "You're now marked as <strong>present</strong>. The Google Meet link hasn't been set yet — ask your Co-Founder.";
+  }
+  document.getElementById('checkinModal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('checkinModal').classList.remove('open'); }
+
+// ── LINK EDITOR ─────────────────────────────────────────
+function openLinkEditor() {
+  document.getElementById('linkInput').value = meetLink;
+  document.getElementById('linkModal').classList.add('open');
+}
+function closeLinkModal() { document.getElementById('linkModal').classList.remove('open'); }
+function saveLink() {
+  const val = document.getElementById('linkInput').value.trim();
+  if (val) {
+    meetLink = val;
+    document.getElementById('bannerText').textContent = "Google Meet is ready — check in to join";
+    document.querySelector('.meet-edit-btn').textContent = "Edit Link";
+  }
+  closeLinkModal();
+}
+
+// Close on backdrop click
+document.getElementById('checkinModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeModal(); });
+document.getElementById('linkModal').addEventListener('click',   e => { if(e.target===e.currentTarget) closeLinkModal(); });
+
+renderAll();
+</script>
+</body>
+</html>
